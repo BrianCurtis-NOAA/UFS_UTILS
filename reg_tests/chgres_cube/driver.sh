@@ -38,6 +38,12 @@ submit_test() {
         exclusive_flag="--exclusive"
     fi
 
+    if [[ "${slurmcluster}" == "c6" ]]; then
+        queue_flag=""
+    else
+	queue_flag="-q ${QUEUE}"
+    fi
+
     if [[ "${slurmcluster}" != "false" ]]; then
         slurmflag="--clusters=${slurmcluster}"
     fi
@@ -55,7 +61,7 @@ submit_test() {
     elif [[ "${SCHEDULER}" == "slurm" ]]; then
         export APRUN="srun"
         jobid=$(sbatch --parsable --partition="${partition}" ${slurmflag:+"${slurmflag}"} --ntasks-per-node="${ntasks_per_node}" --nodes="${nodes}" --mem="${mem}" -t "${walltime}" \
-                -A "${PROJECT_CODE}" -q "${QUEUE}" -J "${jobname}" --open-mode=append ${exclusive_flag:+"${exclusive_flag}"} \
+                -A "${PROJECT_CODE}" ${queue_flag:+"${queue_flag}"} -J "${jobname}" --open-mode=append ${exclusive_flag:+"${exclusive_flag}"} \
                 ${dep_flag_slurm:+"${dep_flag_slurm}"} -o "${logfile}" -e "${logfile}" "./${script}")
     else
         echo "Error: Unsupported scheduler '${SCHEDULER}'"
